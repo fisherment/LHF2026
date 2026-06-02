@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lighthouse Festival Croatia 2026 — Artist Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+--bg:#ffffff;--bg2:#f7f7f5;--bg3:#f0eeeb;--text:#1a1a1a;--text2:#6b6b6b;--text3:#999;--border:#e0e0e0;--border2:#ccc;
+--purple-bg:#EEEDFE;--purple:#534AB7;--purple-dark:#3C3489;
+--teal-bg:#E1F5EE;--teal:#0F6E56;--teal-dark:#085041;
+--amber-bg:#FAEEDA;--amber:#BA7517;--amber-dark:#633806;
+--coral-bg:#FAECE7;--coral:#D85A30;--coral-dark:#712B13;
+--blue-bg:#E6F1FB;--blue:#185FA5;--blue-dark:#0C447C;
+--pink-bg:#FBEAF0;--pink:#993556;--pink-dark:#72243E;
+--red-bg:#FCEBEB;--red:#A32D2D;--red-dark:#791F1F;
+--gray-bg:#F1EFE8;--gray:#5F5E5A;--gray-dark:#444441;
+--green-bg:#EAF3DE;--green:#3B6D11;--green-dark:#27500A;
+--radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+--bg:#1a1a1a;--bg2:#252525;--bg3:#2e2e2e;--text:#e8e8e8;--text2:#aaa;--text3:#777;--border:#3a3a3a;--border2:#555;
+--purple-bg:#2a2559;--purple:#AFA9EC;--purple-dark:#CECBF6;
+--teal-bg:#04342C;--teal:#5DCAA5;--teal-dark:#9FE1CB;
+--amber-bg:#412402;--amber:#EF9F27;--amber-dark:#FAC775;
+--coral-bg:#4A1B0C;--coral:#F0997B;--coral-dark:#F5C4B3;
+--blue-bg:#042C53;--blue:#85B7EB;--blue-dark:#B5D4F4;
+--pink-bg:#4B1528;--pink:#ED93B1;--pink-dark:#F4C0D1;
+--red-bg:#501313;--red:#F09595;--red-dark:#F7C1C1;
+--gray-bg:#2C2C2A;--gray:#B4B2A9;--gray-dark:#D3D1C7;
+--green-bg:#173404;--green:#97C459;--green-dark:#C0DD97;
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;}
+.container{max-width:1200px;margin:0 auto;padding:2rem 1.5rem;}
+h1{font-size:24px;font-weight:600;margin-bottom:4px;}
+.subtitle{font-size:14px;color:var(--text2);margin-bottom:2rem;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:1.5rem;}
+.stat-card{padding:1rem;border-radius:var(--radius);display:flex;flex-direction:column;gap:4px;}
+.stat-label{font-size:13px;}
+.stat-value{font-size:26px;font-weight:600;}
+.filters{display:flex;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.filters input,.filters select{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:14px;outline:none;transition:border-color .2s;}
+.filters input:focus,.filters select:focus{border-color:var(--purple);}
+.filters input{flex:1;min-width:180px;}
+.filters select{min-width:130px;}
+.table-header{display:grid;grid-template-columns:2fr 1.2fr 2.2fr 100px;gap:8px;padding:10px 16px;font-size:12px;font-weight:600;color:var(--text2);border-bottom:2px solid var(--border2);text-transform:uppercase;letter-spacing:.5px;}
+.row{display:grid;grid-template-columns:2fr 1.2fr 2.2fr 100px;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);align-items:center;transition:background .15s;}
+.row:hover{background:var(--bg2);}
+.artist-name{font-weight:500;font-size:14px;}
+.artist-note{font-size:11px;color:var(--text3);margin-top:2px;}
+.origin{font-size:13px;color:var(--text2);}
+.pills{display:flex;gap:4px;flex-wrap:wrap;}
+.pill{font-size:11px;padding:2px 8px;border-radius:var(--radius);white-space:nowrap;font-weight:500;}
+.stars-el{display:flex;gap:1px;}
+.star{font-size:15px;}
+.star.filled{color:var(--amber);}
+.star.empty{color:var(--border);}
+.count{font-size:13px;color:var(--text3);margin-top:1rem;padding:0 16px;}
+.header-area{display:flex;align-items:center;gap:16px;margin-bottom:2rem;}
+.header-icon{width:48px;height:48px;border-radius:var(--radius-lg);background:var(--purple-bg);display:flex;align-items:center;justify-content:center;}
+.header-icon i{font-size:24px;color:var(--purple);}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:1.5rem;font-size:12px;color:var(--text2);padding:12px 16px;background:var(--bg2);border-radius:var(--radius);}
+.legend-item{display:flex;align-items:center;gap:4px;}
+
+.tabs{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:2px solid var(--border);}
+.tab{padding:10px 24px;font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.tab:hover{color:var(--text);background:var(--bg2);}
+.tab.active{color:var(--purple);border-bottom-color:var(--purple);}
+
+.day-tabs{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.day-tab{padding:8px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--text2);transition:all .2s;}
+.day-tab:hover{border-color:var(--purple);color:var(--text);}
+.day-tab.active{background:var(--purple-bg);border-color:var(--purple);color:var(--purple-dark);}
+
+.tt-stage{margin-bottom:2rem;}
+.tt-stage-header{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:14px;font-weight:500;border-radius:var(--radius) var(--radius) 0 0;margin-bottom:0;}
+.tt-slot{display:grid;grid-template-columns:60px 1fr auto;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border);align-items:center;transition:background .15s;}
+.tt-slot:hover{background:var(--bg2);}
+.tt-time{font-size:13px;font-weight:500;color:var(--text2);font-variant-numeric:tabular-nums;}
+.tt-artist{font-size:14px;font-weight:500;}
+.tt-artist .live-tag{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--coral-bg);color:var(--coral-dark);margin-left:6px;font-weight:600;vertical-align:middle;}
+.tt-artist .b2b-tag{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--blue-bg);color:var(--blue-dark);margin-left:4px;font-weight:600;vertical-align:middle;}
+.tt-meta{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;}
+.tt-fame{font-size:12px;white-space:nowrap;}
+
+.stage-colors{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;font-size:12px;}
+.stage-badge{padding:4px 12px;border-radius:var(--radius);font-weight:500;}
+
+@media(max-width:768px){
+.table-header,.row{grid-template-columns:1fr;gap:4px;}
+.table-header{display:none;}
+.row{padding:12px 12px;gap:8px;}
+.filters{flex-direction:column;}
+.filters input,.filters select{width:100%;}
+.tt-slot{grid-template-columns:50px 1fr;gap:8px;}
+.tt-meta{display:none;}
+.tabs .tab{padding:8px 14px;font-size:13px;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header-area">
+<div class="header-icon"><i class="ti ti-music"></i></div>
+<div>
+<h1>Lighthouse Festival Croatia 2026</h1>
+<p class="subtitle">3. – 7. Juni · Poreč, Lanterna Island · 101 Artists · 6 Stages</p>
+</div>
+</div>
+
+<div class="tabs">
+<div class="tab active" onclick="switchView('lineup')"><i class="ti ti-list" style="font-size:16px;"></i> Lineup</div>
+<div class="tab" onclick="switchView('timetable')"><i class="ti ti-calendar" style="font-size:16px;"></i> Timetable</div>
+</div>
+
+<div id="lineup-view">
+<div class="stats" id="stats"></div>
+<div class="legend">
+<span style="font-weight:500;">Bekanntheit:</span>
+<span class="legend-item"><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i> Legende</span>
+<span class="legend-item"><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i> International</span>
+<span class="legend-item"><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i> Underground</span>
+<span class="legend-item"><i class="ti ti-star" style="color:var(--amber);"></i><i class="ti ti-star" style="color:var(--amber);"></i> Szene</span>
+<span class="legend-item"><i class="ti ti-star" style="color:var(--amber);"></i> Newcomer</span>
+</div>
+<div class="filters">
+<input type="text" id="search" placeholder="Artist, Genre oder Herkunft suchen…">
+<select id="genreFilter"><option value="">Alle Genres</option></select>
+<select id="originFilter"><option value="">Alle Herkunft</option></select>
+<select id="fameFilter"><option value="">Alle Sterne</option><option value="5">5 Sterne</option><option value="4">4+ Sterne</option><option value="3">3+ Sterne</option><option value="2">2+ Sterne</option></select>
+<select id="sortBy"><option value="name">A–Z</option><option value="fame">Bekanntheit</option><option value="origin">Herkunft</option></select>
+</div>
+<div class="table-header"><span>Artist</span><span>Herkunft</span><span>Genre</span><span>Bekanntheit</span></div>
+<div id="list"></div>
+<p class="count" id="count"></p>
+</div>
+
+<div id="timetable-view" style="display:none;">
+<div class="day-tabs" id="dayTabs"></div>
+<div class="stage-colors" id="stageLegend"></div>
+<div id="ttSearch" class="filters" style="margin-bottom:1rem;">
+<input type="text" id="ttSearchInput" placeholder="Artist im Timetable suchen…">
+</div>
+<div id="timetable"></div>
+</div>
+</div>
+
+<script>
+const A=[
+{n:"11:68PM",g:"House / Techno",o:"Deutschland",f:1,note:""},
+{n:"600-Cell",g:"House / Breaks / NDW",o:"Deutschland (München)",f:2,note:"Blitz Club Resident"},
+{n:"Akaj",g:"Electronic (Live)",o:"Österreich",f:1,note:"Live-Act"},
+{n:"Akua",g:"Techno / Acid / Rave",o:"USA / Ghana → Berlin",f:3,note:"Discwoman, Detroit-Techno-Roots"},
+{n:"Alice",g:"House / Techno",o:"Deutschland",f:1,note:""},
+{n:"Anni Herzer",g:"House / Techno",o:"Deutschland",f:1,note:""},
+{n:"Apua",g:"Deep House / Acid",o:"Österreich (Graz/Wien)",f:1,note:"Kopf bei Fuss Label"},
+{n:"Atsuo the Pineapple Donkey",g:"Electronic (Live)",o:"Japan / Deutschland",f:1,note:"Live-Act"},
+{n:"Aurora Halal",g:"Psychedelic Techno",o:"USA (Brooklyn)",f:4,note:"Hardware-Live, Nowadays Resident"},
+{n:"Baka",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Balearic Eric",g:"Balearic / Disco / House",o:"UK",f:2,note:"Eklektischer Ibiza-Sound"},
+{n:"Bambi-S",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Bashkka",g:"Techno / House / Ballroom",o:"Deutschland (München)",f:3,note:"Panorama Bar Regular, Blitz Resident"},
+{n:"Bennet",g:"House / Techno",o:"Deutschland",f:1,note:""},
+{n:"Blasha & Allatt",g:"Techno / Electro / Breaks",o:"UK (Manchester)",f:3,note:"Meat Free Collective, Berghain"},
+{n:"Bogus",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Bovskey",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Børt",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Camion Bazar",g:"Dub Techno / Trance / Rave",o:"Frankreich (Paris)",f:2,note:"Kollektiv, Benedetta & Romain Play"},
+{n:"Chez Damier",g:"Deep House / Chicago House",o:"USA (Chicago)",f:5,note:"Legende, Prescription Records"},
+{n:"Colored Craig",g:"House / Soul / Funk",o:"USA (Los Angeles)",f:2,note:"LAs best kept secret"},
+{n:"David Hornung",g:"Deep House / Techno",o:"Deutschland (München)",f:2,note:"Blitz Club, Riviera Records"},
+{n:"Deep Philippe",g:"Deep House",o:"Deutschland",f:1,note:""},
+{n:"DJ Deadlift",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"DJ Fuckoff",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"DJ Peebee",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"DJ Senc",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Elpe",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Eris Drew",g:"House / Breaks / Acid / Rave",o:"USA",f:5,note:"Motherbeat-Sound, DJ-Kicks, Vinyl-Queen"},
+{n:"Evolpeed",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Fadi Mohem",g:"Techno",o:"Deutschland (Berlin)",f:4,note:"Berghain Resident, Klockworks"},
+{n:"Farr",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Felix Rupprecht",g:"House / Tech House",o:"Deutschland / Österreich",f:2,note:"Frankfurt/Wien, 90s-inspiriert"},
+{n:"Fifi",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Foxloe",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Frecuencia",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Freddy K",g:"Techno / Electro",o:"Italien → Berlin",f:4,note:"KEY Vinyl, seit den 90ern"},
+{n:"Gandolph Romeo",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Gene on Earth",g:"House / Breaks / Minimal",o:"USA (Kalifornien) → Berlin",f:3,note:"Limousine Dream Label"},
+{n:"Glaskin",g:"Techno",o:"Deutschland (München)",f:3,note:"Blitz Residents, Brüder-Duo, Live"},
+{n:"Grenco",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Holy Lolly",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"HVOB",g:"Electronica / Deep House / Pop",o:"Österreich (Wien)",f:5,note:"Anna Müller & Paul Wallner, weltweit gefeiert"},
+{n:"Ian Pooley",g:"Deep House / Tech House",o:"Deutschland",f:5,note:"Legende, brasilianische Einflüsse, Live"},
+{n:"Ivan",g:"House / Techno",o:"Deutschland",f:1,note:""},
+{n:"Jane Fitz",g:"Deep House / Acid / Psychedelic Techno",o:"UK",f:4,note:"25+ Jahre Karriere, Warm-up-Meisterin"},
+{n:"Javier Gallardo",g:"Electronic",o:"Spanien / Südamerika",f:1,note:""},
+{n:"Jorkes",g:"House / Disco / Deep House",o:"Österreich (Wien)",f:3,note:"Freeride Millenium Label"},
+{n:"JPEG",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Julia Goldfarb",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Katia Curie",g:"Tech House / Techno",o:"Ukraine (Kyiv) → Wien",f:2,note:"Klassik-Background"},
+{n:"Keene",g:"House / Techno / Afro",o:"Panama → Berlin",f:2,note:"Brüder-Duo, Afro-Caribbean Heritage"},
+{n:"Kilopatrah Jones",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Konman",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Lara Fein",g:"Eklektisch / Experimental",o:"Deutschland (Berlin)",f:2,note:"A Strange Child Label mit Skee Mask"},
+{n:"Laurine",g:"House / Deep House",o:"Italien → Berlin",f:2,note:"Slow Life Collective"},
+{n:"Lavie",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Leyla",g:"House / Techno",o:"Deutschland",f:1,note:""},
+{n:"Lily Tischer",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Luca.",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Luis Tischer",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Maara",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Madagassa",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Manuletta",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Marie Montexier",g:"Breakbeat / Techno / Acid",o:"Deutschland",f:3,note:"Vinyl-DJ, Paryìa Records"},
+{n:"Maša",g:"Electronic",o:"Kroatien / Slowenien",f:1,note:""},
+{n:"Mattheku",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Moopie",g:"Minimal House / Electro / Garage",o:"China (Beijing) → Melbourne",f:3,note:"A Colourful Storm Label"},
+{n:"Muallem",g:"House / Techno / Disco",o:"Deutschland (München)",f:3,note:"Blitz Club Mitgründer"},
+{n:"Nizar Sarakbi",g:"Minimal / Electro / Techno",o:"Syrien → Wien",f:2,note:"Vielseitiger Digger"},
+{n:"Noelwiegallagher",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Ogazón",g:"Techno / House / Trance",o:"Luxemburg / Spanien → Berlin",f:3,note:"Vinyl-only, Berghain"},
+{n:"Pancratio",g:"Deep House / Techno",o:"Italien (Rom)",f:2,note:"Otta Res Lab, Faith Beat"},
+{n:"Paris Böhm",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Patrik Hour",g:"House / Techno",o:"Österreich (Wien)",f:1,note:"TASTELESS Resident"},
+{n:"Peach",g:"Electronic",o:"unbekannt",f:1,note:""},
+{n:"Pengg",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Quelza",g:"Techno",o:"Frankreich (Paris) → Berlin",f:3,note:"Voxnox, cinematic Techno"},
+{n:"Randalia",g:"Progressive House / Breaks",o:"Österreich (Wien)",f:1,note:""},
+{n:"Rayya",g:"House / Techno",o:"Deutschland → Wien",f:1,note:""},
+{n:"Reduks",g:"Electronic (Live)",o:"unbekannt",f:1,note:"Live-Act"},
+{n:"Rollo3000",g:"Balearic / House",o:"Deutschland",f:1,note:""},
+{n:"Rumi de Baires",g:"Electronic",o:"Argentinien",f:1,note:""},
+{n:"Ryan Elliott",g:"House / Techno",o:"USA (Detroit) → Berlin",f:5,note:"Berghain / Panorama Bar Resident, Faith Beat"},
+{n:"S.O.N.S",g:"House / Acid Techno",o:"Frankreich → Seoul",f:2,note:"90s-inspiriert, Ring Club Resident"},
+{n:"Saba",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Saidah",g:"UK Garage / House / Bassline",o:"UK (London) → Amsterdam",f:2,note:"Radio Radio FM Resident"},
+{n:"Samuel Deep",g:"Deep House",o:"Niederlande (Utrecht)",f:2,note:"SlapFunk Label"},
+{n:"Seba",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Sianza",g:"Deep House / Soulful House",o:"Deutschland (München)",f:2,note:"Radio 80000, Charlie Resident"},
+{n:"Sol Ortega",g:"House / Techno",o:"Argentinien (Buenos Aires)",f:3,note:"Under Club Booking"},
+{n:"Souly",g:"House (Live)",o:"Deutschland",f:2,note:"Live-Act, Melt Festival"},
+{n:"Sumi",g:"Eklektisch / Electronic",o:"Österreich (Wien)",f:2,note:"Lighthouse Festival Crew"},
+{n:"Tanjuesch",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Tezibel",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"The Advent",g:"Techno / Electro",o:"UK",f:4,note:"Seit 1993, 100+ Releases, Legende"},
+{n:"Tosta Vica",g:"House / Deep House",o:"Deutschland (Hamburg) → Wien",f:1,note:""},
+{n:"Victor",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Vince",g:"House / Techno",o:"Deutschland",f:1,note:""},
+{n:"Yamour",g:"Electronic",o:"Deutschland",f:1,note:""},
+{n:"Yung Singh",g:"Garage / Jungle / DnB / Punjabi",o:"UK",f:4,note:"DJ Mag Breakthrough DJ 2021"}
+];
+
+const TT=[
+{day:"MI 03.06.",slots:[
+{s:"Beachfloor",t:"19:00",a:"Rayya"},{s:"Beachfloor",t:"21:00",a:"Sumi"},{s:"Beachfloor",t:"00:00",a:"Chez Damier"},{s:"Beachfloor",t:"03:00",a:"Bashkka"},{s:"Beachfloor",t:"06:00",a:"Blasha & Allatt",x:"House Set"}
+]},
+{day:"DO 04.06.",slots:[
+{s:"Hidden Bay",t:"12:00",a:"Lavie"},{s:"Hidden Bay",t:"14:00",a:"Rollo3000"},{s:"Hidden Bay",t:"16:00",a:"Angel K. B2B Leyla",b2b:true},{s:"Hidden Bay",t:"18:00",a:"Tanjuesch B2B Jôka",b2b:true},{s:"Hidden Bay",t:"19:00",a:"Surprise Guest"},
+{s:"Oasis",t:"12:00",a:"Tosta Vica"},{s:"Oasis",t:"14:00",a:"Pengg"},{s:"Oasis",t:"16:00",a:"Ivan B2B Bambi-S",b2b:true},{s:"Oasis",t:"17:00",a:"Bovskey"},{s:"Oasis",t:"18:00",a:"Souly",x:"Live"},{s:"Oasis",t:"20:00",a:"Keene"},{s:"Oasis",t:"22:00",a:"HVOB",x:"Live"},{s:"Oasis",t:"23:00",a:"Branka"},{s:"Oasis",t:"01:00",a:"JPEG."},{s:"Oasis",t:"03:00",a:"Kareem El Morr"},
+{s:"Beachfloor",t:"18:00",a:"Konman B2B Foxloe",b2b:true},{s:"Beachfloor",t:"20:00",a:"Akaj",x:"Live"},{s:"Beachfloor",t:"22:00",a:"Laurine"},{s:"Beachfloor",t:"01:00",a:"Pancratio"},{s:"Beachfloor",t:"04:00",a:"Peach"},
+{s:"Trockenraum",t:"23:00",a:"DJ Deadlift B2B Tezibel",b2b:true},{s:"Trockenraum",t:"01:00",a:"Glaskin",x:"Live"},{s:"Trockenraum",t:"04:00",a:"Freddy K"},
+{s:"Autodrome",t:"22:00",a:"Seba B2B Randalia",b2b:true},{s:"Autodrome",t:"01:00",a:"Aurora Halal"},{s:"Autodrome",t:"03:00",a:"Jane Fitz B2B S.O.N.S",b2b:true},{s:"Autodrome",t:"06:00",a:"Felix Rupprecht"},
+{s:"Nature Playground",t:"09:00",a:"Samuel Deep B2B DJ Senc",b2b:true}
+]},
+{day:"FR 05.06.",slots:[
+{s:"Hidden Bay",t:"12:00",a:"Sianza"},{s:"Hidden Bay",t:"14:00",a:"Surprise Guest"},{s:"Hidden Bay",t:"16:00",a:"600-Cell B2B Bogus",b2b:true},{s:"Hidden Bay",t:"18:00",a:"Lily Tischer B2B DJ Peebee",b2b:true},{s:"Hidden Bay",t:"20:00",a:"Reduks B2B Vince",b2b:true},
+{s:"Beachfloor",t:"18:00",a:"11:68PM B2B Evolpeed",b2b:true},{s:"Beachfloor",t:"20:00",a:"Ian Pooley",x:"Live"},{s:"Beachfloor",t:"22:00",a:"Bennet B2B Lara Fein",b2b:true},{s:"Beachfloor",t:"01:00",a:"Marie Montexier"},{s:"Beachfloor",t:"04:00",a:"Yamour"},
+{s:"Trockenraum",t:"15:00",a:"David Hornung B2B Javier Gallardo",b2b:true},{s:"Trockenraum",t:"21:00",a:"Victor"},{s:"Trockenraum",t:"01:00",a:"Fadi Mohem",x:"Live"},{s:"Trockenraum",t:"04:00",a:"Akua B2B The Advent",b2b:true},
+{s:"Oasis",t:"11:00",a:"Branka"},{s:"Oasis",t:"12:00",a:"Maša"},{s:"Oasis",t:"13:00",a:"Frecuencia"},{s:"Oasis",t:"17:00",a:"Anni Herzer"},{s:"Oasis",t:"19:00",a:"DJ Fuckoff"},{s:"Oasis",t:"21:00",a:"Atsuo the Pineapple Donkey",x:"Live"},{s:"Oasis",t:"02:00",a:"Apua B2B Rayya",b2b:true},
+{s:"Autodrome",t:"16:00",a:"Rollerdisco w/ Muallem"},{s:"Autodrome",t:"21:00",a:"Farr B2B Fifi",b2b:true},{s:"Autodrome",t:"23:00",a:"Børt"},{s:"Autodrome",t:"01:00",a:"Yung Singh"},{s:"Autodrome",t:"03:00",a:"Saidah"},{s:"Autodrome",t:"05:00",a:"Eris Drew"},
+{s:"Boat: Festklub",t:"17:00",a:"Baka / Saba / Mattheku"},
+{s:"Autodrome",t:"20:00",a:"Freeride Millenium: Jorkes / Paris Böhm"},
+{s:"Nature Playground",t:"08:00",a:"Alice B2B JPEG",b2b:true}
+]},
+{day:"SA 06.06.",slots:[
+{s:"Hidden Bay",t:"12:00",a:"Luis Tischer B2B Tim",b2b:true},{s:"Hidden Bay",t:"14:00",a:"Deep Philippe B2B Balearic Eric",b2b:true},{s:"Hidden Bay",t:"16:00",a:"Chatbotcaro"},{s:"Hidden Bay",t:"18:00",a:"Bennet B2B Lara Fein",b2b:true},{s:"Hidden Bay",t:"20:00",a:"Surprise Guest"},
+{s:"Beachfloor",t:"18:00",a:"Julia Goldfarb"},{s:"Beachfloor",t:"21:00",a:"Katia Curie B2B Nizar Sarakbi",b2b:true},{s:"Beachfloor",t:"23:00",a:"Reduks",x:"Live"},{s:"Beachfloor",t:"01:00",a:"Muallem"},{s:"Beachfloor",t:"04:00",a:"Ryan Elliott"},{s:"Beachfloor",t:"08:00",a:"Gene on Earth"},
+{s:"Trockenraum",t:"23:00",a:"Manuletta"},{s:"Trockenraum",t:"02:00",a:"Sol Ortega"},{s:"Trockenraum",t:"05:00",a:"Quelza"},
+{s:"Oasis",t:"11:00",a:"Villa of Gaze"},{s:"Oasis",t:"13:00",a:"Holy Lolly"},{s:"Oasis",t:"16:00",a:"Rumi de Baires"},{s:"Oasis",t:"18:00",a:"Colored Craig"},{s:"Oasis",t:"20:00",a:"Kilopatrah Jones"},{s:"Oasis",t:"02:00",a:"Foxloe B2B Konman",b2b:true},
+{s:"Nature Playground",t:"10:00",a:"Camion Bazar"},{s:"Nature Playground",t:"13:00",a:"Apua"},{s:"Nature Playground",t:"15:00",a:"Elpe B2B Gandolph Romeo",b2b:true},
+{s:"Autodrome",t:"22:00",a:"Grenco"},{s:"Autodrome",t:"01:00",a:"Maara"},{s:"Autodrome",t:"04:00",a:"Moopie"},
+{s:"Boat: Tasteless",t:"17:00",a:"Luca. / Patrik Hour"},
+{s:"Boat: Peng!",t:"20:00",a:"Peng! DJ Team"},
+{s:"Noelwiegallagher",t:"?",a:"Noelwiegallagher"}
+]},
+{day:"SO 07.06.",slots:[
+{s:"Beachfloor",t:"13:00",a:"Sumi B2B Ogazón B2B Vince",b2b:true}
+]}
+];
+
+const stageStyles={
+'Beachfloor':['var(--amber-bg)','var(--amber)','var(--amber-dark)'],
+'Hidden Bay':['var(--blue-bg)','var(--blue)','var(--blue-dark)'],
+'Trockenraum':['var(--purple-bg)','var(--purple)','var(--purple-dark)'],
+'Oasis':['var(--teal-bg)','var(--teal)','var(--teal-dark)'],
+'Autodrome':['var(--coral-bg)','var(--coral)','var(--coral-dark)'],
+'Nature Playground':['var(--green-bg)','var(--green)','var(--green-dark)'],
+'Boat: Festklub':['var(--pink-bg)','var(--pink)','var(--pink-dark)'],
+'Boat: Tasteless':['var(--pink-bg)','var(--pink)','var(--pink-dark)'],
+'Boat: Peng!':['var(--pink-bg)','var(--pink)','var(--pink-dark)']
+};
+
+const pillColors={
+Techno:['var(--purple-bg)','var(--purple-dark)'],House:['var(--teal-bg)','var(--teal-dark)'],'Deep House':['var(--teal-bg)','var(--teal-dark)'],'Soulful House':['var(--teal-bg)','var(--teal-dark)'],'Minimal House':['var(--teal-bg)','var(--teal-dark)'],'Tech House':['var(--teal-bg)','var(--teal-dark)'],'Chicago House':['var(--teal-bg)','var(--teal-dark)'],'House (Live)':['var(--teal-bg)','var(--teal-dark)'],'Progressive House':['var(--teal-bg)','var(--teal-dark)'],Breaks:['var(--coral-bg)','var(--coral-dark)'],Breakbeat:['var(--coral-bg)','var(--coral-dark)'],Electro:['var(--pink-bg)','var(--pink-dark)'],Acid:['var(--amber-bg)','var(--amber-dark)'],'Acid Techno':['var(--purple-bg)','var(--purple-dark)'],Minimal:['var(--gray-bg)','var(--gray-dark)'],Disco:['var(--pink-bg)','var(--pink-dark)'],Trance:['var(--blue-bg)','var(--blue-dark)'],Rave:['var(--red-bg)','var(--red-dark)'],Electronic:['var(--gray-bg)','var(--gray-dark)'],'Electronic (Live)':['var(--gray-bg)','var(--gray-dark)'],Electronica:['var(--gray-bg)','var(--gray-dark)'],Eklektisch:['var(--gray-bg)','var(--gray-dark)'],Experimental:['var(--gray-bg)','var(--gray-dark)'],'Psychedelic Techno':['var(--purple-bg)','var(--purple-dark)'],'Dub Techno':['var(--purple-bg)','var(--purple-dark)'],Balearic:['var(--blue-bg)','var(--blue-dark)'],'UK Garage':['var(--coral-bg)','var(--coral-dark)'],Bassline:['var(--coral-bg)','var(--coral-dark)'],Garage:['var(--coral-bg)','var(--coral-dark)'],Funk:['var(--pink-bg)','var(--pink-dark)'],Soul:['var(--pink-bg)','var(--pink-dark)'],Jungle:['var(--red-bg)','var(--red-dark)'],DnB:['var(--red-bg)','var(--red-dark)'],Punjabi:['var(--amber-bg)','var(--amber-dark)'],NDW:['var(--gray-bg)','var(--gray-dark)'],Pop:['var(--pink-bg)','var(--pink-dark)'],Afro:['var(--amber-bg)','var(--amber-dark)'],Ballroom:['var(--pink-bg)','var(--pink-dark)']
+};
+
+const aMap={};A.forEach(a=>aMap[a.n.toLowerCase()]=a);
+
+function findArtist(name){
+const n=name.toLowerCase().replace(/\s*\(live\)/i,'').replace(/\s*\(house set\)/i,'').trim();
+if(aMap[n])return aMap[n];
+const parts=n.split(/\s+b2b\s+|\s*\/\s*/i);
+for(const p of parts){const t=p.trim();if(aMap[t])return aMap[t];}
+return null;
+}
+
+function switchView(view){
+document.getElementById('lineup-view').style.display=view==='lineup'?'block':'none';
+document.getElementById('timetable-view').style.display=view==='timetable'?'block':'none';
+document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===(view==='lineup'?0:1)));
+if(view==='timetable')renderTT(0);
+}
+
+let currentDay=0;
+function renderTT(dayIdx){
+currentDay=dayIdx;
+const tabs=document.getElementById('dayTabs');
+tabs.innerHTML=TT.map((d,i)=>`<div class="day-tab ${i===dayIdx?'active':''}" onclick="renderTT(${i})">${d.day}</div>`).join('');
+const legend=document.getElementById('stageLegend');
+const stages=new Set();TT[dayIdx].slots.forEach(s=>stages.add(s.s));
+legend.innerHTML=[...stages].map(s=>{const c=stageStyles[s]||['var(--gray-bg)','var(--gray)','var(--gray-dark)'];return `<span class="stage-badge" style="background:${c[0]};color:${c[2]};"><i class="ti ti-map-pin" style="font-size:13px;color:${c[1]};margin-right:4px;"></i>${s}</span>`;}).join('');
+renderTTList(dayIdx);
+}
+
+function renderTTList(dayIdx){
+const q=document.getElementById('ttSearchInput').value.toLowerCase();
+const day=TT[dayIdx];
+const byStage={};
+const stageOrder=['Beachfloor','Hidden Bay','Oasis','Trockenraum','Nature Playground','Autodrome','Boat: Festklub','Boat: Tasteless','Boat: Peng!'];
+day.slots.forEach(sl=>{
+if(q&&!sl.a.toLowerCase().includes(q))return;
+if(!byStage[sl.s])byStage[sl.s]=[];
+byStage[sl.s].push(sl);
+});
+function timeSort(a,b){
+const ta=parseInt(a.t),tb=parseInt(b.t);
+const ha=ta<10?ta+24:ta,hb=tb<10?tb+24:tb;
+return ha-hb;
+}
+let html='';
+stageOrder.forEach(stage=>{
+if(!byStage[stage])return;
+const slots=byStage[stage].sort(timeSort);
+const c=stageStyles[stage]||['var(--gray-bg)','var(--gray)','var(--gray-dark)'];
+html+=`<div class="tt-stage"><div class="tt-stage-header" style="background:${c[0]};color:${c[2]};"><i class="ti ti-map-pin" style="color:${c[1]};"></i> ${stage}</div>`;
+slots.forEach(sl=>{
+const artist=findArtist(sl.a);
+const fame=artist?artist.f:0;
+let aName=sl.a;
+if(sl.x)aName+=`<span class="live-tag">${sl.x}</span>`;
+if(sl.b2b)aName=aName.replace(/\s+B2B\s+/gi,' <span class="b2b-tag">B2B</span> ');
+const highlight=q&&sl.a.toLowerCase().includes(q)?'background:var(--amber-bg);':'';
+const fameStars=fame?Array.from({length:5},(_, i)=>`<i class="ti ti-star star ${i<fame?'filled':'empty'}" style="font-size:12px;"></i>`).join(''):'';
+const genrePills=artist?artist.g.split(' / ').slice(0,2).map(g=>{const pc=pillColors[g.trim()]||['var(--gray-bg)','var(--gray-dark)'];return `<span class="pill" style="background:${pc[0]};color:${pc[1]};font-size:10px;padding:1px 6px;">${g.trim()}</span>`;}).join(''):'';
+html+=`<div class="tt-slot" style="${highlight}"><div class="tt-time">${sl.t}</div><div class="tt-artist">${aName}</div><div class="tt-meta">${genrePills} <span class="tt-fame">${fameStars}</span></div></div>`;
+});
+html+='</div>';
+});
+const extra=Object.keys(byStage).filter(s=>!stageOrder.includes(s));
+extra.forEach(stage=>{
+const slots=byStage[stage];
+const c=stageStyles[stage]||['var(--gray-bg)','var(--gray)','var(--gray-dark)'];
+html+=`<div class="tt-stage"><div class="tt-stage-header" style="background:${c[0]};color:${c[2]};"><i class="ti ti-map-pin" style="color:${c[1]};"></i> ${stage}</div>`;
+slots.forEach(sl=>{
+html+=`<div class="tt-slot"><div class="tt-time">${sl.t}</div><div class="tt-artist">${sl.a}</div><div class="tt-meta"></div></div>`;
+});
+html+='</div>';
+});
+document.getElementById('timetable').innerHTML=html;
+}
+
+const gM={},oM={};
+A.forEach(a=>{a.g.split(" / ").forEach(x=>{const t=x.trim();if(t)gM[t]=(gM[t]||0)+1;});const oc=a.o.split("→")[0].split("(")[0].split("/")[0].trim();if(oc&&oc!=="unbekannt")oM[oc]=(oM[oc]||0)+1;});
+const gSel=document.getElementById('genreFilter');
+Object.entries(gM).sort((a,b)=>b[1]-a[1]).forEach(([g])=>{const o=document.createElement('option');o.value=g;o.textContent=g+' ('+gM[g]+')';gSel.appendChild(o);});
+const oSel=document.getElementById('originFilter');
+Object.entries(oM).sort((a,b)=>b[1]-a[1]).forEach(([o])=>{const op=document.createElement('option');op.value=o;op.textContent=o+' ('+oM[o]+')';oSel.appendChild(op);});
+
+function stars(n){let s='';for(let i=0;i<5;i++)s+=`<i class="ti ti-star star ${i<n?'filled':'empty'}"></i>`;return s;}
+function pill(g){const c=pillColors[g]||['var(--gray-bg)','var(--gray-dark)'];return `<span class="pill" style="background:${c[0]};color:${c[1]};">${g}</span>`;}
+
+function render(){
+const q=document.getElementById('search').value.toLowerCase();
+const gf=document.getElementById('genreFilter').value;
+const of2=document.getElementById('originFilter').value;
+const ff=document.getElementById('fameFilter').value;
+const sb=document.getElementById('sortBy').value;
+let f=A.filter(a=>{
+if(q&&!a.n.toLowerCase().includes(q)&&!a.g.toLowerCase().includes(q)&&!a.o.toLowerCase().includes(q)&&!a.note.toLowerCase().includes(q))return false;
+if(gf&&!a.g.includes(gf))return false;
+if(of2&&!a.o.includes(of2))return false;
+if(ff&&a.f<parseInt(ff))return false;
+return true;
+});
+if(sb==='fame')f.sort((a,b)=>b.f-a.f||a.n.localeCompare(b.n));
+else if(sb==='origin')f.sort((a,b)=>a.o.localeCompare(b.o)||a.n.localeCompare(b.n));
+else f.sort((a,b)=>a.n.localeCompare(b.n));
+const top5=f.filter(a=>a.f===5).length;const top4=f.filter(a=>a.f>=4).length;
+const avgF=f.length?Math.round(f.reduce((s,a)=>s+a.f,0)/f.length*10)/10:0;
+const countries=new Set(f.map(a=>a.o.split("→")[0].split("(")[0].split("/")[0].trim())).size;
+document.getElementById('stats').innerHTML=`
+<div class="stat-card" style="background:var(--purple-bg);"><span class="stat-label" style="color:var(--purple);">Gesamt</span><span class="stat-value" style="color:var(--purple-dark);">${f.length}</span></div>
+<div class="stat-card" style="background:var(--amber-bg);"><span class="stat-label" style="color:var(--amber);">Legenden (5<i class="ti ti-star"></i>)</span><span class="stat-value" style="color:var(--amber-dark);">${top5}</span></div>
+<div class="stat-card" style="background:var(--teal-bg);"><span class="stat-label" style="color:var(--teal);">Top (4+<i class="ti ti-star"></i>)</span><span class="stat-value" style="color:var(--teal-dark);">${top4}</span></div>
+<div class="stat-card" style="background:var(--coral-bg);"><span class="stat-label" style="color:var(--coral);">Ø Bekanntheit</span><span class="stat-value" style="color:var(--coral-dark);">${avgF} <i class="ti ti-star"></i></span></div>
+<div class="stat-card" style="background:var(--blue-bg);"><span class="stat-label" style="color:var(--blue);">Länder</span><span class="stat-value" style="color:var(--blue-dark);">${countries}</span></div>`;
+document.getElementById('list').innerHTML=f.map(a=>
+`<div class="row">
+<div><div class="artist-name">${a.n}</div>${a.note?`<div class="artist-note">${a.note}</div>`:''}</div>
+<div class="origin">${a.o}</div>
+<div class="pills">${a.g.split(" / ").map(x=>pill(x.trim())).join('')}</div>
+<div class="stars-el">${stars(a.f)}</div>
+</div>`).join('');
+document.getElementById('count').textContent=`${f.length} von ${A.length} Artists angezeigt`;
+}
+
+['search','genreFilter','originFilter','fameFilter','sortBy'].forEach(id=>{document.getElementById(id).addEventListener(id==='search'?'input':'change',render);});
+document.getElementById('ttSearchInput').addEventListener('input',()=>renderTTList(currentDay));
+render();
+</script>
+</body>
+</html>
